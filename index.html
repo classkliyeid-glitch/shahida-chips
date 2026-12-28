@@ -3,15 +3,15 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: blob:; media-src data: blob:; base-uri 'none'; form-action 'none'" />
 <meta name="color-scheme" content="light" />
 <meta name="theme-color" content="#FFF8EE" />
-<link rel="icon" data-a="10" data-attr="href" />
+<link rel="icon" href="data:," />
 <title>Shahida Chips — Fresh, Hot, Crispy</title>
 <meta name="description" content="Shahida Chips — garam, crispy, golden chips. Paanch flavours: Classic Salted, Chat Masala, Peri Peri, Hari Chatni aur Cheese Mayo Loaded." />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
-<link rel="preload" as="image" data-a="2" data-attr="href" />
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Caveat:wght@600&family=Archivo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
 <style>
   :root{
     --cream:#FFF6E9; --paper:#FFFDF6; --red:#D02128; --red-bright:#E8342E; --red-deep:#9E0C18;
@@ -433,8 +433,13 @@
   .film-stage{position:relative;border-radius:1.8rem;overflow:hidden;border:3px solid rgba(255,215,106,.5);
     box-shadow:0 24px 60px rgba(0,0,0,.5);aspect-ratio:4/4.4;background:#1d0f06;flex:none}
   @media(min-width:760px){.film-stage{aspect-ratio:16/8.6}}
-  .film-stage video{width:100%;height:100%;object-fit:cover;display:block}
-  .film-caption{position:absolute;left:0;right:0;bottom:0;padding:3.2rem 1.3rem 1.15rem;
+  .film-stage video{width:100%;height:100%;object-fit:cover;display:block;cursor:pointer}
+  /* scene still shown until the video frame for that scene is really on
+     screen — caption and picture can never disagree on a slow phone */
+  .film-poster{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
+    opacity:0;transition:opacity .35s;pointer-events:none}
+  .film-poster.show{opacity:1}
+  .film-caption{position:absolute;z-index:2;left:0;right:0;bottom:0;padding:3.2rem 1.3rem 1.15rem;
     background:linear-gradient(transparent,rgba(20,8,2,.82));pointer-events:none}
   .film-caption .chap{font-weight:900;font-size:.66rem;letter-spacing:.3em;text-transform:uppercase;color:var(--yellow)}
   .film-caption h3{font-family:"Anton",sans-serif;font-weight:400;text-transform:uppercase;
@@ -457,6 +462,10 @@
   .film-chapters button[aria-current="true"]{background:var(--yellow);color:var(--ink);border-color:var(--yellow)}
   .film-static .film-scroll{height:auto}
   .film-static .film-sticky{position:static;height:auto}
+  /* touch phones: no 330vh scroll trap — the film simply plays in view */
+  .film-auto .film-scroll{height:auto}
+  .film-auto .film-sticky{position:static;height:auto;padding-top:2.6rem;padding-bottom:2.6rem}
+  .film-auto .film-hint .arrow{animation:none}
 
   /* ---------- PROFESSIONAL POLISH ----------
      Same brand, same motion — cleaner type, softer shadows,
@@ -708,6 +717,11 @@
     .reveal.in{transition:none}
     .tray-bar,.drawer,.scrim,.toast{transition:none}
   }
+  .drawer[hidden]{display:none}
+  body.has-tray{padding-bottom:6.5rem}
+  body.lock{overflow:hidden}
+  .wa{width:100%;margin-top:.9rem;border:2.5px solid var(--ink);border-radius:999px;background:#1F7A3D;color:#fff;font-weight:900}
+  .wa:disabled{opacity:.45;cursor:not-allowed}
 </style>
 </head>
 <body id="top">
@@ -737,7 +751,7 @@
         <h1>Shahida<br/><span class="line2">Chips</span></h1>
         <p class="hero-hand">aalo se golden box tak!</p>
         <p class="hero-desc">Taaza aalo, garam oil aur har bite mein <strong>crunch</strong>.
-          Apna flavour chunein — photo, maza aur qeemat sab yahin badal jayega.</p>
+          Paanch flavours, har ek apne mazay ke saath — Classic Salted se Cheese Mayo Loaded tak.</p>
 
         <p class="flavour-name"><span id="heroName">Chat Masala</span>
           <span class="heat" id="heroHeat" aria-label="Teekha level"></span></p>
@@ -745,7 +759,7 @@
 
         <div class="hero-buy">
           <p class="hero-price"><span class="amt" id="heroPrice">Rs 250</span>
-            <small id="heroSizeLabel">Regular &bull; Demo price</small></p>
+            <small id="heroSizeLabel">Regular</small></p>
           <div class="size-toggle" role="group" aria-label="Size chunein">
             <button type="button" data-size="regular" aria-pressed="true">Regular</button>
             <button type="button" data-size="large" aria-pressed="false">Large</button>
@@ -767,16 +781,16 @@
         <div class="hero-disc" aria-hidden="true"></div>
         <div class="hero-ring" aria-hidden="true"></div>
         <div class="hero-photo">
-          <img id="heroImg" data-a="2" data-attr="src"
+          <img id="heroImg" data-src-key="a0"
                alt="Chat masala chips red box mein, lemon aur hara dhania saath" fetchpriority="high" />
-          <video id="heroVideo" muted loop playsinline preload="auto"
-                 data-a="2" data-attr="poster" aria-hidden="true"></video>
+          <video id="heroVideo" muted loop playsinline webkit-playsinline disablepictureinpicture preload="auto"
+                 data-poster-key="a0" aria-hidden="true"></video>
           <canvas id="steamCanvas" aria-hidden="true"></canvas>
         </div>
         <span class="float-tag t1" aria-hidden="true">Fresh</span>
         <span class="float-tag t2" aria-hidden="true">Crispy</span>
         <span class="float-tag t3" aria-hidden="true">Hot</span>
-        <p class="price-sticker"><small>Demo price</small><strong id="stickerPrice">Rs 250</strong></p>
+        <p class="price-sticker"><small id="stickerSize">Regular</small><strong id="stickerPrice">Rs 250</strong></p>
       </div>
     </div>
   </section>
@@ -803,20 +817,21 @@
             <p class="hand">garam oil se golden box tak</p>
             <h2>Chips ki <span class="hl">film</span></h2>
           </div>
-          <p class="film-hint"><span class="arrow" aria-hidden="true">&#8595;</span>
-            Scroll karein — film aap ke scroll se chalegi</p>
+          <p class="film-hint" id="filmHint"><span class="arrow" aria-hidden="true">&#8595;</span>
+            Fresh &bull; Hot &bull; Crispy</p>
         </div>
         <div class="film-stage">
-          <video id="filmVideo" muted loop playsinline preload="auto"
-                 data-a="11" data-attr="poster"
+          <video id="filmVideo" muted loop playsinline webkit-playsinline disablepictureinpicture preload="metadata"
+                 data-poster-key="a1"
                  aria-label="Chips fry hotay, golden hotay aur red box mein jatay hue ki film">
-            <source data-a="12" data-attr="src" type="video/mp4" />
+            <source data-src-key="a2" type="video/mp4" />
           </video>
+          <img class="film-poster show" id="filmPoster" data-src-key="a1" alt="" aria-hidden="true" />
           <button type="button" class="film-play" id="filmPlay" aria-pressed="false">
             <span aria-hidden="true">&#9654;</span> Film chalao</button>
           <div class="film-caption">
             <div id="filmCaption">
-              <p class="chap" id="filmChap">Scene 1 / 4</p>
+              <p class="chap" id="filmChap">Shahida Chips</p>
               <h3 id="filmTitle">Garam oil, bubbling fry</h3>
               <p id="filmDesc">Chips garam oil mein utarte hi bubbles aur steam — yehi asal crunch ki shuruaat hai.</p>
             </div>
@@ -841,8 +856,8 @@
       <div class="sec-head">
         <p class="hand">jo dil chahe, wohi khao</p>
         <h2>Menu — <span class="hl">flavour</span> chunein</h2>
-        <p>Paanch mazedaar flavours, Regular ya Large. Pasand aaye to tray mein dal dein —
-          total khud ban jayega.</p>
+        <p>Paanch mazedaar flavours, Regular ya Large — har mood ke liye
+          garam, golden crunch.</p>
       </div>
       <div class="size-row">
         <div class="size-toggle" role="group" aria-label="Menu ka size chunein">
@@ -853,7 +868,7 @@
 
       <div class="cards" id="cards">
         <article class="card reveal" data-flavour="classic">
-          <div class="ph"><video class="motion-video" muted loop playsinline preload="none" data-a="0" data-attr="poster" aria-label="Classic salted golden chips red box mein"><source data-a="1" data-attr="src" type="video/mp4" /></video><span class="motion-dot" aria-hidden="true"><i></i>Motion</span>
+          <div class="ph"><video class="motion-video" muted loop playsinline webkit-playsinline disablepictureinpicture preload="none" data-poster-key="a3" aria-label="Classic salted golden chips red box mein"><source data-src-key="a4" type="video/mp4" /></video>
             <span class="badge">Sab ke liye</span></div>
           <div class="body">
             <h3>Classic Salted</h3>
@@ -867,7 +882,7 @@
         </article>
 
         <article class="card reveal" data-flavour="chat">
-          <div class="ph"><video class="motion-video" muted loop playsinline preload="none" data-a="2" data-attr="poster" aria-label="Chat masala chips red box mein, lemon saath"><source data-a="3" data-attr="src" type="video/mp4" /></video><span class="motion-dot" aria-hidden="true"><i></i>Motion</span>
+          <div class="ph"><video class="motion-video" muted loop playsinline webkit-playsinline disablepictureinpicture preload="none" data-poster-key="a0" aria-label="Chat masala chips red box mein, lemon saath"><source data-src-key="a5" type="video/mp4" /></video>
             <span class="badge red">Pehchan</span></div>
           <div class="body">
             <h3>Chat Masala</h3>
@@ -881,7 +896,7 @@
         </article>
 
         <article class="card reveal" data-flavour="peri">
-          <div class="ph"><video class="motion-video" muted loop playsinline preload="none" data-a="4" data-attr="poster" aria-label="Peri peri spicy chips red box mein, laal mirchein saath"><source data-a="5" data-attr="src" type="video/mp4" /></video><span class="motion-dot" aria-hidden="true"><i></i>Motion</span>
+          <div class="ph"><video class="motion-video" muted loop playsinline webkit-playsinline disablepictureinpicture preload="none" data-poster-key="a6" aria-label="Peri peri spicy chips red box mein, laal mirchein saath"><source data-src-key="a7" type="video/mp4" /></video>
             <span class="badge red">Teekha</span></div>
           <div class="body">
             <h3>Peri Peri Spicy</h3>
@@ -895,7 +910,7 @@
         </article>
 
         <article class="card khaas reveal" data-flavour="hari">
-          <div class="ph"><video class="motion-video" muted loop playsinline preload="none" data-a="6" data-attr="poster" aria-label="Hari chatni ka bowl pudina aur hari mirch ke saath"><source data-a="7" data-attr="src" type="video/mp4" /></video><span class="motion-dot" aria-hidden="true"><i></i>Motion</span>
+          <div class="ph"><video class="motion-video" muted loop playsinline webkit-playsinline disablepictureinpicture preload="none" data-poster-key="a8" aria-label="Hari chatni ka bowl pudina aur hari mirch ke saath"><source data-src-key="a9" type="video/mp4" /></video>
             <span class="badge green">Khaas</span></div>
           <div class="body">
             <h3>Hari Chatni Chips</h3>
@@ -909,7 +924,7 @@
         </article>
 
         <article class="card reveal" data-flavour="cheese">
-          <div class="ph"><video class="motion-video" muted loop playsinline preload="none" data-a="8" data-attr="poster" aria-label="Cheese mayo loaded chips red box mein"><source data-a="9" data-attr="src" type="video/mp4" /></video><span class="motion-dot" aria-hidden="true"><i></i>Motion</span>
+          <div class="ph"><video class="motion-video" muted loop playsinline webkit-playsinline disablepictureinpicture preload="none" data-poster-key="a10" aria-label="Cheese mayo loaded chips red box mein"><source data-src-key="a11" type="video/mp4" /></video>
             <span class="badge">Loaded</span></div>
           <div class="body">
             <h3>Cheese Mayo Loaded</h3>
@@ -923,7 +938,7 @@
         </article>
 
         <article class="card reveal">
-          <div class="ph"><video class="motion-video" muted loop playsinline preload="none" data-a="13" data-attr="poster" aria-label="Hawa mein golden chips namak ke saath, peelay background par"><source data-a="14" data-attr="src" type="video/mp4" /></video><span class="motion-dot" aria-hidden="true"><i></i>Motion</span>
+          <div class="ph"><video class="motion-video" muted loop playsinline webkit-playsinline disablepictureinpicture preload="none" data-poster-key="a12" aria-label="Hawa mein golden chips namak ke saath, peelay background par"><source data-src-key="a13" type="video/mp4" /></video>
             <span class="badge">Golden</span></div>
           <div class="body">
             <h3>Har Side Golden</h3>
@@ -937,7 +952,7 @@
       </div>
 
       <div class="dip reveal">
-        <img data-a="6" data-attr="src" alt="" loading="lazy" />
+        <img data-src-key="a8" alt="" loading="lazy" />
         <div class="grow">
           <h3>Extra Hari Chatni Dip</h3>
           <p>Kisi bhi flavour ke saath extra dip — maza double, qeemat halki.</p>
@@ -946,8 +961,8 @@
         <button type="button" class="add" id="dipAdd">Add +</button>
       </div>
 
-      <p class="note">Ye demo prices hain — asal qeematein launch se pehle final ki jayengi.<br/>
-        Tray sirf pasand ginne ke liye hai, asal order ki tafseel jald add hogi.</p>
+      <p class="note">Har flavour Regular aur Large mein dastiyab hai.<br/>
+        Extra Hari Chatni dip kisi bhi box ke saath add karein.</p>
     </div>
   </section>
 
@@ -961,25 +976,25 @@
       </div>
       <div class="steps">
         <article class="step reveal">
-          <div class="ph"><img data-a="15" data-attr="src" alt="Taaza aalo cream background par" loading="lazy" /></div>
+          <div class="ph"><img data-src-key="a14" alt="Taaza aalo cream background par" loading="lazy" /></div>
           <span class="num">1</span>
           <div class="body"><h3>Taaza Aalo</h3>
             <p>Safai se chuna hua aalo — achi chips ki pehli shart.</p></div>
         </article>
         <article class="step reveal">
-          <div class="ph"><img data-a="16" data-attr="src" alt="Red cutter se barabar kat-ti hui chips" loading="lazy" /></div>
+          <div class="ph"><img data-src-key="a15" alt="Red cutter se barabar kat-ti hui chips" loading="lazy" /></div>
           <span class="num">2</span>
           <div class="body"><h3>Barabar Cut</h3>
             <p>Har chip ek jitni moti, taake fry bhi barabar ho.</p></div>
         </article>
         <article class="step reveal">
-          <div class="ph"><video class="motion-video" muted loop playsinline preload="none" data-a="11" data-attr="poster" aria-label="Garam oil mein bubbling fry hoti chips, steam uthti hui"><source data-a="17" data-attr="src" type="video/mp4" /></video></div>
+          <div class="ph"><video class="motion-video" muted loop playsinline webkit-playsinline disablepictureinpicture preload="none" data-poster-key="a1" aria-label="Garam oil mein bubbling fry hoti chips, steam uthti hui"><source data-src-key="a16" type="video/mp4" /></video></div>
           <span class="num">3</span>
           <div class="body"><h3>Garam Oil</h3>
             <p>Bubbling oil mein seedha fry — bahar crispy, andar naram.</p></div>
         </article>
         <article class="step reveal">
-          <div class="ph"><video class="motion-video" muted loop playsinline preload="none" data-a="18" data-attr="poster" aria-label="Golden chips se bhara red box, halki steam ke saath"><source data-a="19" data-attr="src" type="video/mp4" /></video></div>
+          <div class="ph"><video class="motion-video" muted loop playsinline webkit-playsinline disablepictureinpicture preload="none" data-poster-key="a17" aria-label="Golden chips se bhara red box, halki steam ke saath"><source data-src-key="a18" type="video/mp4" /></video></div>
           <span class="num">4</span>
           <div class="body"><h3>Golden Box</h3>
             <p>Masala, box aur garam garam aap ke haath mein.</p></div>
@@ -992,7 +1007,7 @@
   <section class="hari" id="hari">
     <div class="wrap hari-in">
       <div class="hari-photo reveal">
-        <video class="motion-video" muted loop playsinline preload="none" data-a="6" data-attr="poster" aria-label="Hari chatni ka bowl, pudina, hari mirch aur hara dhania"><source data-a="7" data-attr="src" type="video/mp4" /></video>
+        <video class="motion-video" muted loop playsinline webkit-playsinline disablepictureinpicture preload="none" data-poster-key="a8" aria-label="Hari chatni ka bowl, pudina, hari mirch aur hara dhania"><source data-src-key="a9" type="video/mp4" /></video>
         <span class="tag">Hamari Khaas Pasand</span>
       </div>
       <div class="reveal">
@@ -1007,7 +1022,7 @@
         </ul>
         <div class="buy">
           <p class="price"><span class="amt" id="hariPrice">Rs 250</span>
-            <small id="hariSizeLabel">Regular &bull; Demo price</small></p>
+            <small id="hariSizeLabel">Regular</small></p>
           <button type="button" class="add-big" id="hariAdd">Tray mein dalo +</button>
         </div>
       </div>
@@ -1018,8 +1033,8 @@
   <section class="cta">
     <p class="hand">bhook lagi?</p>
     <h2>Hungry<br/>yet<span class="q">?</span></h2>
-    <p>Garam, crispy Shahida Chips jald aap tak. Order aur rabta ki tafseel jald add hongi —
-      tab tak menu dekhein aur apna flavour pasand kar lein.</p>
+    <p>Chat Masala, Peri Peri, Hari Chatni ya Cheese Mayo Loaded —
+      har mood ke liye ek garam, golden box.</p>
     <a class="btn" href="#menu">Menu dekhein</a>
   </section>
 </main>
@@ -1044,8 +1059,8 @@
       <p>Classic Salted &bull; Chat Masala<br/>Peri Peri &bull; Hari Chatni<br/>Cheese Mayo Loaded</p>
     </div>
     <div class="foot-col">
-      <h3>Note</h3>
-      <p>Ye demo website hai. Qeematein demo hain, aur order aur rabta ki tafseel jald add hongi.</p>
+      <h3>Hamari Pehchan</h3>
+      <p>Taaza aalo, garam oil aur har bite mein crunch.<br/>Fresh &bull; Hot &bull; Crispy</p>
     </div>
   </div>
   <div class="wrap foot-bottom">
@@ -1058,8 +1073,8 @@
 
 <div class="tray-bar" id="trayBar" aria-live="polite">
   <div class="info">
-    <strong id="trayCount">Demo tray</strong>
-    <span>Order ki tafseel jald add hogi</span>
+    <strong id="trayCount">Meri tray</strong>
+    <span>Apni pasand, ek hi tray mein</span>
   </div>
   <p class="total" id="trayTotal">Rs 0</p>
   <button type="button" class="open" id="trayOpen">Dekho</button>
@@ -1074,26 +1089,35 @@
   <div class="drawer-items" id="drawerItems"></div>
   <div class="drawer-foot">
     <div class="sum"><span>Total</span><strong id="drawerTotal">Rs 0</strong></div>
-    <p>Ye demo tray hai — asal order aur rabta ki tafseel jald add hongi. Qeematein bhi demo hain.</p>
+    <p>Quantity yahin se kam ya zyada karein — total saath saath update hota rahega.</p>
+    <button type="button" class="wa" id="waOrder">WhatsApp par order bhejein</button>
     <button type="button" class="clear" id="drawerClear">Tray khaali karo</button>
   </div>
 </aside>
 
-<script src="a0.js"></script>
-<script src="a1.js"></script>
-<script src="a2.js"></script>
-<script src="a3.js"></script>
-<script src="a4.js"></script>
-<script src="a5.js"></script>
-<script src="a6.js"></script>
-<script src="a7.js"></script>
-<script src="a8.js"></script>
-<script src="a9.js"></script>
-<script src="a10.js"></script>
-<script src="a11.js"></script>
-<script src="a12.js"></script>
-<script src="a13.js"></script>
-<script>document.querySelectorAll("[data-a]").forEach(function(el){el.setAttribute(el.getAttribute("data-attr"),A[+el.getAttribute("data-a")]);});</script>
+<script id="assets" type="application/json">{"a0":A[0],"a1":A[1],"a2":A[2],"a3":A[3],"a4":A[4],"a5":A[5],"a6":A[6],"a7":A[7],"a8":A[8],"a9":A[9],"a10":A[10],"a11":A[11],"a12":A[12],"a13":A[13],"a14":A[14],"a15":A[15],"a16":A[16],"a17":A[17],"a18":A[18]}</script>
+<script>
+/* Har media file sirf ek dafa save hai. Video ko Blob URL banate hain (iPhone par behtar). */
+window.A=(function(){
+  var raw=JSON.parse(document.getElementById("assets").textContent), out={};
+  Object.keys(raw).forEach(function(k){
+    var u=raw[k];
+    if(u.indexOf("data:video/")===0){
+      var bin=atob(u.slice(u.indexOf(",")+1)), buf=new Uint8Array(bin.length);
+      for(var i=0;i<bin.length;i++) buf[i]=bin.charCodeAt(i);
+      u=URL.createObjectURL(new Blob([buf],{type:"video/mp4"}));
+    }
+    out[k]=u;
+  });
+  ["poster","src"].forEach(function(at){
+    document.querySelectorAll("[data-"+at+"-key]").forEach(function(el){
+      el.setAttribute(at,out[el.getAttribute("data-"+at+"-key")]);
+    });
+  });
+  document.querySelectorAll("video source").forEach(function(s){ s.parentNode.load(); });
+  return function(k){ return out[k]; };
+})();
+</script>
 <script>
 (function(){
   "use strict";
@@ -1101,27 +1125,31 @@
 
   var FLAVOURS = {
     classic:{name:"Classic Salted", regular:200, large:300, heat:0, heatLabel:"Halka",
-      img:A[0], video:A[1],
+      img:A("a3"), video:A("a4"),
       alt:"Classic salted golden chips red box mein, namak ke daanay saath",
       desc:"Halka namak, saaf golden crunch — sab ke liye perfect, har waqt ke liye."},
     chat:{name:"Chat Masala", regular:250, large:350, heat:2, heatLabel:"Chatpata",
-      img:A[2], video:A[3],
+      img:A("a0"), video:A("a5"),
       alt:"Chat masala chips red box mein, lemon aur hara dhania saath",
       desc:"Chatpata masala har bite mein, lemon ki halki khatas ke saath — hamari pehchan."},
     peri:{name:"Peri Peri Spicy", regular:250, large:350, heat:4, heatLabel:"Teekha",
-      img:A[4], video:A[5],
+      img:A("a6"), video:A("a7"),
       alt:"Peri peri spicy chips red box mein, laal mirchein saath",
       desc:"Laal mirch wala peri peri kick — jo teekha khaate hain, un ke liye khaas."},
     hari:{name:"Hari Chatni Chips", regular:250, large:350, heat:2, heatLabel:"Tangy",
-      img:A[6], video:A[7],
+      img:A("a8"), video:A("a9"),
       alt:"Hari chatni ka bowl pudina aur hari mirch ke saath",
       desc:"Taaza hari chatni ka tangy maza — pudina, dhania aur halki hari mirch."},
     cheese:{name:"Cheese Mayo Loaded", regular:350, large:450, heat:0, heatLabel:"Creamy",
-      img:A[8], video:A[9],
+      img:A("a10"), video:A("a11"),
       alt:"Cheese mayo loaded chips red box mein",
       desc:"Pighli cheese aur mayo ki drizzle se loaded — full mazedaar, special wali."}
   };
-  var DIP = {name:"Extra Hari Chatni Dip", price:50, img:A[6]};
+  var DIP = {name:"Extra Hari Chatni Dip", price:50, img:A("a8")};
+
+  /* >>> APNA NUMBER: country code ke saath, sirf digits, maslan "923001234567" */
+  var WHATSAPP_NUMBER = "";
+  var STORE = "shahidaChipsTray";
 
   var size = "regular";
   var current = "chat";
@@ -1158,7 +1186,8 @@
     heroHeat.innerHTML = heatHTML(f.heat, f.heatLabel);
     heroPrice.textContent = "Rs " + f[size];
     stickerPrice.textContent = "Rs " + f[size];
-    heroSizeLabel.textContent = (size==="regular"?"Regular":"Large") + " \u2022 Demo price";
+    heroSizeLabel.textContent = size==="regular" ? "Regular" : "Large";
+    $("stickerSize").textContent = size==="regular" ? "Regular" : "Large";
     if (heroImg.getAttribute("src") !== f.img){
       heroImg.src = f.img;
       heroImg.alt = f.alt;
@@ -1168,19 +1197,19 @@
       }
     }
     var hv = $("heroVideo");
+    hv.muted = true; hv.playsInline = true;
     if (hv.getAttribute("data-src") !== f.video){
       hv.setAttribute("data-src", f.video);
       hv.poster = f.img;
       hv.classList.remove("on");
       hv.src = f.video;
       if (!reduced){
-        hv.addEventListener("canplay", function onReady(){
-          hv.removeEventListener("canplay", onReady);
-          if (hv.getAttribute("data-src") === f.video){
-            hv.classList.add("on");
-            var pr = hv.play(); if (pr) pr.catch(function(){});
-          }
-        });
+        /* video tabhi dikhao jab waqai chalne lage; warna photo rehti hai */
+        hv.onplaying = function(){ hv.classList.add("on"); };
+        hv.oncanplay = function(){
+          hv.oncanplay = null;
+          var p = hv.play(); if (p) p.catch(function(){});
+        };
       }
     }
     flip(heroPrice);
@@ -1212,7 +1241,7 @@
     });
     $("hariPrice").textContent = "Rs " + FLAVOURS.hari[size];
     flip($("hariPrice"));
-    $("hariSizeLabel").textContent = (size==="regular"?"Regular":"Large") + " \u2022 Demo price";
+    $("hariSizeLabel").textContent = size==="regular" ? "Regular" : "Large";
     renderHero(false);
   }
   document.querySelectorAll(".size-toggle button").forEach(function(b){
@@ -1232,11 +1261,37 @@
     Object.keys(cart).forEach(function(k){ count+=cart[k].qty; total+=cart[k].qty*cart[k].price; });
     return {count:count, total:total};
   }
+  function itemFor(key){
+    if (key === "dip") return {name:DIP.name, sizeLabel:"", price:DIP.price, img:DIP.img};
+    var p = key.split("|"), s = p[1];
+    if (!Object.prototype.hasOwnProperty.call(FLAVOURS,p[0]) || (s!=="regular" && s!=="large")) return null;
+    var f = FLAVOURS[p[0]];
+    return {name:f.name, sizeLabel:s==="regular"?"Regular":"Large", price:f[s], img:f.img};
+  }
+  /* sirf key aur qty save hoti hai; qeemat hamesha code se aati hai */
+  function saveCart(){
+    try{
+      var o={}; Object.keys(cart).forEach(function(k){ o[k]=cart[k].qty; });
+      localStorage.setItem(STORE, JSON.stringify(o));
+    }catch(e){}
+  }
+  function loadCart(){
+    try{
+      var o=JSON.parse(localStorage.getItem(STORE))||{};
+      Object.keys(o).forEach(function(k){
+        var it=itemFor(k), q=o[k];
+        if (it && Number.isInteger(q) && q>0){ it.qty=Math.min(q,50); cart[k]=it; }
+      });
+    }catch(e){}
+  }
   function renderCart(){
     var t = cartTotals();
+    saveCart();
+    document.body.classList.toggle("has-tray", t.count>0);
+    $("waOrder").disabled = !t.count;
     $("navCount").textContent = t.count;
     $("trayBar").classList.toggle("show", t.count>0);
-    $("trayCount").textContent = "Demo tray \u00B7 " + t.count + (t.count===1?" item":" items");
+    $("trayCount").textContent = "Meri tray \u00B7 " + t.count + (t.count===1?" item":" items");
     $("trayTotal").textContent = "Rs " + t.total;
     $("drawerTotal").textContent = "Rs " + t.total;
     var box = $("drawerItems");
@@ -1250,6 +1305,7 @@
       var it = cart[k];
       var row = document.createElement("div");
       row.className = "d-item";
+      row.setAttribute("data-key", k);
       row.innerHTML =
         '<img src="'+it.img+'" alt="" />' +
         '<div class="grow"><strong></strong><span></span></div>' +
@@ -1261,16 +1317,16 @@
       row.querySelector(".grow span").textContent =
         (it.sizeLabel ? it.sizeLabel+" \u00B7 " : "") + "Rs " + it.price;
       row.querySelector('[data-act="inc"]').addEventListener("click", function(){
-        it.qty++; renderCart();
+        it.qty=Math.min(it.qty+1,50); renderCart(); refocus(k,"inc");
       });
       row.querySelector('[data-act="dec"]').addEventListener("click", function(){
-        it.qty--; if (it.qty<=0) delete cart[k]; renderCart();
+        it.qty--; if (it.qty<=0) delete cart[k]; renderCart(); refocus(k,"dec");
       });
       box.appendChild(row);
     });
   }
   function addToCart(key, item){
-    if (cart[key]) cart[key].qty++;
+    if (cart[key]) cart[key].qty = Math.min(cart[key].qty+1, 50);
     else { item.qty = 1; cart[key] = item; }
     renderCart();
     var btn = $("navTray");
@@ -1296,8 +1352,15 @@
   });
 
   /* ----- drawer ----- */
-  var drawer=$("drawer"), scrim=$("scrim");
+  var drawer=$("drawer"), scrim=$("scrim"), hideTimer=null, opener=null;
+  function refocus(k,act){
+    var b = drawer.querySelector('[data-key="'+k+'"] [data-act="'+act+'"]');
+    (b || $("drawerClose")).focus();
+  }
   function openDrawer(){
+    clearTimeout(hideTimer);
+    opener = document.activeElement;
+    document.body.classList.add("lock");
     drawer.hidden = false;
     requestAnimationFrame(function(){
       drawer.classList.add("show"); scrim.classList.add("show");
@@ -1306,17 +1369,35 @@
   }
   function closeDrawer(){
     drawer.classList.remove("show"); scrim.classList.remove("show");
-    setTimeout(function(){ drawer.hidden = true; }, reduced ? 0 : 460);
+    document.body.classList.remove("lock");
+    hideTimer = setTimeout(function(){ drawer.hidden = true; }, reduced ? 0 : 460);
+    if (opener && opener.offsetParent) opener.focus(); else $("navTray").focus();
   }
   $("navTray").addEventListener("click", openDrawer);
   $("trayOpen").addEventListener("click", openDrawer);
   $("drawerClose").addEventListener("click", closeDrawer);
   scrim.addEventListener("click", closeDrawer);
   document.addEventListener("keydown", function(e){
-    if (e.key === "Escape" && drawer.classList.contains("show")) closeDrawer();
+    if (!drawer.classList.contains("show")) return;
+    if (e.key === "Escape") closeDrawer();
+    if (e.key === "Tab"){
+      var f = drawer.querySelectorAll("button:not(:disabled)"), first=f[0], last=f[f.length-1];
+      if (e.shiftKey && document.activeElement===first){ e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement===last){ e.preventDefault(); first.focus(); }
+    }
   });
   $("drawerClear").addEventListener("click", function(){
     cart = {}; renderCart(); showToast("Tray khaali ho gayi");
+  });
+
+  $("waOrder").addEventListener("click", function(){
+    var lines = Object.keys(cart).map(function(k){
+      var it=cart[k];
+      return it.qty+" x "+it.name+(it.sizeLabel?" ("+it.sizeLabel+")":"")+" = Rs "+(it.qty*it.price);
+    });
+    if (!lines.length) return;
+    var msg = "Assalam o alaikum! Mera order:\n"+lines.join("\n")+"\nTotal: Rs "+cartTotals().total;
+    window.open("https://wa.me/"+WHATSAPP_NUMBER+"?text="+encodeURIComponent(msg), "_blank", "noopener");
   });
 
   /* ----- reveal on scroll ----- */
@@ -1330,18 +1411,35 @@
     document.querySelectorAll(".reveal").forEach(function(el){ io.observe(el); });
   }
 
-  /* ----- motion videos: play only while on screen ----- */
+  /* ----- motion videos: play only while on screen, tap toggles ----- */
   var motionVideos = document.querySelectorAll(".motion-video");
+  motionVideos.forEach(function(v){
+    v.muted = true; v.playsInline = true;
+    v.addEventListener("click", function(){
+      if (v.paused){
+        v.dataset.tapped = "1";
+        if (v.preload === "none") v.preload = "auto";
+        var pr = v.play(); if (pr) pr.catch(function(){ v.load(); });
+      } else { v.dataset.tapped = "0"; v.pause(); }
+    });
+    /* if the first play() raced the download, retry once data arrives */
+    v.addEventListener("canplay", function(){
+      if (!reduced && v.dataset.inview === "1" && v.paused && v.dataset.tapped !== "0"){
+        var pr = v.play(); if (pr) pr.catch(function(){});
+      }
+    });
+  });
   if (!reduced && "IntersectionObserver" in window){
     var vio = new IntersectionObserver(function(entries){
       entries.forEach(function(en){
         var v = en.target;
-        if (en.isIntersecting){
+        v.dataset.inview = en.isIntersecting ? "1" : "";
+        if (en.isIntersecting && v.dataset.tapped !== "0"){
           if (v.preload === "none") v.preload = "auto";
           var pr = v.play(); if (pr) pr.catch(function(){});
         } else v.pause();
       });
-    }, {threshold:.25});
+    }, {threshold:.25, rootMargin:"120px 0px"});
     motionVideos.forEach(function(v){ vio.observe(v); });
   }
 
@@ -1404,28 +1502,51 @@
     stage.addEventListener("pointerleave", function(){ stage.style.transform = ""; });
   })();
 
-  /* ----- film: scroll-scrub + play mode ----- */
+  /* ----- film -----
+     Desktop: scroll-scrub, but seeks are coalesced (one at a time, waiting
+     for "seeked") — firing currentTime on every scroll frame is what left
+     Android showing the first frame under a Scene 4 caption.
+     Touch phones: scrubbing a paused video is unreliable there, so the
+     film autoplays muted in view and captions follow the real playhead.
+     Either way a scene still covers the stage until the video frame for
+     that scene is confirmed on screen. */
   (function(){
     var section = $("film"), scrollBox = $("filmScroll"), video = $("filmVideo"),
+        poster = $("filmPoster"), hint = $("filmHint"),
         playBtn = $("filmPlay"), caption = $("filmCaption"),
         chapEl = $("filmChap"), titleEl = $("filmTitle"), descEl = $("filmDesc"),
         bars = document.querySelectorAll("#filmProgress b"),
         chips = document.querySelectorAll("#filmChapters button");
     if (!section || !video) return;
+    video.muted = true; video.playsInline = true;
     var SCENES = [
-      {t:"Garam oil, bubbling fry", d:"Chips garam oil mein utarte hi bubbles aur steam \u2014 yehi asal crunch ki shuruaat hai."},
-      {t:"Golden crunch", d:"Har chip barabar golden, oopar namak ki halki baarish."},
-      {t:"Hari chatni ka tang", d:"Pudina aur dhania ki taaza chatni \u2014 garam chips ka sab se khaas saathi."},
-      {t:"Red box tayyar hai", d:"Steam uthti hui, box bhara hua \u2014 bas ab pehli bite ki der hai."}
+      {t:"Garam oil, bubbling fry", img:A("a1"),
+       d:"Chips garam oil mein utarte hi bubbles aur steam \u2014 yehi asal crunch ki shuruaat hai."},
+      {t:"Golden crunch", img:A("a12"),
+       d:"Har chip barabar golden, oopar namak ki halki baarish."},
+      {t:"Hari chatni ka tang", img:A("a8"),
+       d:"Pudina aur dhania ki taaza chatni \u2014 garam chips ka sab se khaas saathi."},
+      {t:"Red box tayyar hai", img:A("a17"),
+       d:"Steam uthti hui, box bhara hua \u2014 bas ab pehli bite ki der hai."}
     ];
-    var playing = false, scene = -1, ticking = false;
+    SCENES.forEach(function(sc){ var im = new Image(); im.src = sc.img; });
+    var touch = window.matchMedia("(hover: none) and (pointer: coarse)").matches;
+    var playing = false, userPaused = false, scene = -1, ticking = false;
+    var pendingTarget = null, lastSeekAt = 0, primed = false, priming = false, rafId = null;
+
+    function showPoster(i){
+      if (poster.getAttribute("src") !== SCENES[i].img) poster.src = SCENES[i].img;
+      poster.classList.add("show");
+    }
+    function hidePoster(){ poster.classList.remove("show"); }
     function setScene(i){
       if (i === scene) return;
       scene = i;
-      chapEl.textContent = "Scene " + (i+1) + " / 4";
+      chapEl.textContent = "Shahida Chips";
       titleEl.textContent = SCENES[i].t;
       descEl.textContent = SCENES[i].d;
       chips.forEach(function(c, k){ c.setAttribute("aria-current", String(k === i)); });
+      if (!playing) showPoster(i);
       if (!reduced){
         caption.classList.remove("swap-in"); void caption.offsetWidth;
         caption.classList.add("swap-in");
@@ -1438,57 +1559,157 @@
       });
       setScene(Math.min(3, Math.floor(p*4)));
     }
+    function syncButton(){
+      playBtn.setAttribute("aria-pressed", String(playing));
+      playBtn.innerHTML = playing
+        ? '<span aria-hidden="true">\u275A\u275A</span> Roko'
+        : '<span aria-hidden="true">\u25B6</span> Film chalao';
+    }
+    function tryPlay(){
+      video.muted = true;
+      var pr = video.play();
+      if (pr) pr.catch(function(){ syncButton(); });
+    }
+    /* one seek at a time; remember only the newest target */
+    function seekTo(target){
+      if (!video.duration || !isFinite(video.duration)) { pendingTarget = target; return; }
+      target = Math.min(video.duration - 0.05, Math.max(0, target));
+      if (Math.abs(video.currentTime - target) < 0.06 && !video.seeking){
+        pendingTarget = null; return;
+      }
+      pendingTarget = target;
+      var now = Date.now();
+      if (video.seeking || now - lastSeekAt < 90) return;
+      lastSeekAt = now;
+      try {
+        if (video.fastSeek) video.fastSeek(target);
+        else video.currentTime = target;
+      } catch(e){ try { video.currentTime = target; } catch(e2){} }
+    }
+    video.addEventListener("seeked", function(){
+      if (pendingTarget !== null &&
+          Math.abs(video.currentTime - pendingTarget) > 0.12){
+        var t = pendingTarget; lastSeekAt = 0; seekTo(t);
+      } else {
+        pendingTarget = null;
+        /* frame for the current scene is on screen now */
+        if (!playing) hidePoster();
+      }
+    });
+    video.addEventListener("waiting", function(){ if (scene >= 0) showPoster(scene); });
+    video.addEventListener("stalled", function(){ if (scene >= 0) showPoster(scene); });
+    video.addEventListener("error", function(){ if (scene >= 0) showPoster(scene); syncButton(); }, true);
+    video.addEventListener("playing", function(){
+      primed = true;
+      if (priming) return;
+      playing = true; hidePoster(); syncButton();
+      if (!rafId) progressLoop();
+    });
+    video.addEventListener("pause", function(){
+      playing = false; syncButton();
+      if (rafId) cancelAnimationFrame(rafId); rafId = null;
+    });
+    function progressLoop(){
+      if (!playing) return;
+      if (video.duration) setProgress(video.currentTime / video.duration);
+      rafId = requestAnimationFrame(progressLoop);
+    }
+
+    /* start downloading well before the stage scrolls into view,
+       instead of competing with the hero video at page load */
+    function warmUp(){
+      if (video.preload !== "auto"){ video.preload = "auto"; }
+      if (video.readyState === 0) video.load();
+    }
+    if ("IntersectionObserver" in window){
+      new IntersectionObserver(function(en){
+        if (en[0].isIntersecting) warmUp();
+      }, {rootMargin:"900px 0px"}).observe(section);
+    } else warmUp();
+
     function scrub(){
       ticking = false;
-      if (playing || reduced) return;
+      if (playing || reduced || touch) return;
       var r = scrollBox.getBoundingClientRect();
       var total = scrollBox.offsetHeight - window.innerHeight;
       if (total <= 0) return;
       var p = Math.min(1, Math.max(0, -r.top / total));
       setProgress(p);
       if (video.duration && isFinite(video.duration)){
-        var target = p * (video.duration - 0.05);
-        if (Math.abs(video.currentTime - target) > 0.04){
-          try { video.currentTime = target; } catch(e){}
-        }
+        seekTo(p * (video.duration - 0.05));
       }
     }
     function onScroll(){
       if (!ticking){ ticking = true; requestAnimationFrame(scrub); }
     }
+
     if (reduced){
       section.classList.add("film-static");
       video.controls = true;
+      hidePoster();
+      setProgress(0); hidePoster();
+    } else if (touch){
+      /* phone: the film just plays, like the menu motion loops */
+      section.classList.add("film-auto");
+      if (hint) hint.innerHTML =
+        '<span class="arrow" aria-hidden="true">&#9654;</span> Fresh \u2022 Hot \u2022 Crispy';
       setProgress(0);
+      if ("IntersectionObserver" in window){
+        new IntersectionObserver(function(en){
+          if (en[0].isIntersecting){
+            warmUp();
+            if (!userPaused) tryPlay();
+          } else if (playing) video.pause();
+        }, {threshold:.3}).observe(video);
+      } else tryPlay();
     } else {
       window.addEventListener("scroll", onScroll, {passive:true});
       window.addEventListener("resize", onScroll);
       video.addEventListener("loadedmetadata", scrub);
+      /* a never-played video often will not paint seeked frames;
+         prime the decoder with a muted play/pause when it first nears */
+      if ("IntersectionObserver" in window){
+        new IntersectionObserver(function(en, obs){
+          if (!en[0].isIntersecting || primed) return;
+          obs.disconnect(); warmUp();
+          priming = true;
+          var pr = video.play();
+          if (pr) pr.then(function(){
+            priming = false;
+            if (!playing){ video.pause(); scrub(); }
+          }).catch(function(){ priming = false; scrub(); });
+        }, {rootMargin:"300px 0px"}).observe(section);
+      }
       scrub();
     }
-    video.addEventListener("timeupdate", function(){
-      if (playing && video.duration) setProgress(video.currentTime / video.duration);
-    });
-    playBtn.addEventListener("click", function(){
-      playing = !playing;
-      playBtn.setAttribute("aria-pressed", String(playing));
-      playBtn.innerHTML = playing
-        ? '<span aria-hidden="true">\u275A\u275A</span> Roko'
-        : '<span aria-hidden="true">\u25B6</span> Film chalao';
+
+    function toggle(){
       if (playing){
-        var pr = video.play(); if (pr) pr.catch(function(){});
-      } else {
+        userPaused = true;
         video.pause();
-        scrub();
+        if (!touch && !reduced) scrub();
+      } else {
+        userPaused = false;
+        warmUp();
+        if (video.readyState === 0) video.load();
+        tryPlay();
       }
-    });
+    }
+    playBtn.addEventListener("click", toggle);
+    video.addEventListener("click", toggle);
+    poster.addEventListener("click", toggle);
     chips.forEach(function(chip){
       chip.addEventListener("click", function(){
         var i = parseInt(chip.getAttribute("data-scene"), 10);
-        var p = (i + 0.08) / 4;
-        if (playing || reduced){
-          if (video.duration) video.currentTime = p * video.duration;
-          setProgress(p);
+        var p = (i + 0.04) / 4;
+        setProgress(p);
+        showPoster(i);
+        if (playing || reduced || touch){
+          userPaused = false;
+          warmUp();
+          if (video.duration) seekTo(p * video.duration);
+          else pendingTarget = p; /* applied on loadedmetadata below */
+          if (!reduced) tryPlay();
         } else {
           var top = scrollBox.getBoundingClientRect().top + window.scrollY;
           var total = scrollBox.offsetHeight - window.innerHeight;
@@ -1496,11 +1717,32 @@
         }
       });
     });
+    video.addEventListener("loadedmetadata", function(){
+      if (pendingTarget !== null && pendingTarget <= 1 && video.duration){
+        var t = pendingTarget * video.duration;
+        pendingTarget = null; seekTo(t);
+      }
+    });
+    syncButton();
   })();
-
   renderHero(false);
+  loadCart();
   renderCart();
 })();
 </script>
 </body>
-</html>
+</html><script src="a0.js"></script>
+<script src="a1.js"></script>
+<script src="a2.js"></script>
+<script src="a3.js"></script>
+<script src="a4.js"></script>
+<script src="a5.js"></script>
+<script src="a6.js"></script>
+<script src="a7.js"></script>
+<script src="a8.js"></script>
+<script src="a9.js"></script>
+<script src="a10.js"></script>
+<script src="a11.js"></script>
+<script src="a12.js"></script>
+<script src="a13.js"></script>
+
