@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: blob:; media-src data: blob:; base-uri 'none'; form-action 'none'" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: blob:; media-src data: blob:; base-uri 'none'; form-action 'none'" />
 <meta name="color-scheme" content="light" />
 <meta name="theme-color" content="#FFF8EE" />
 <link rel="icon" href="data:," />
@@ -1095,20 +1095,32 @@
   </div>
 </aside>
 
-<script id="assets" type="application/json">{"a0":A[0],"a1":A[1],"a2":A[2],"a3":A[3],"a4":A[4],"a5":A[5],"a6":A[6],"a7":A[7],"a8":A[8],"a9":A[9],"a10":A[10],"a11":A[11],"a12":A[12],"a13":A[13],"a14":A[14],"a15":A[15],"a16":A[16],"a17":A[17],"a18":A[18]}</script>
+<script src="a0.js"></script>
+<script src="a1.js"></script>
+<script src="a2.js"></script>
+<script src="a3.js"></script>
+<script src="a4.js"></script>
+<script src="a5.js"></script>
+<script src="a6.js"></script>
+<script src="a7.js"></script>
+<script src="a8.js"></script>
+<script src="a9.js"></script>
+<script src="a10.js"></script>
+<script src="a11.js"></script>
+<script src="a12.js"></script>
+<script src="a13.js"></script>
 <script>
-/* Har media file sirf ek dafa save hai. Video ko Blob URL banate hain (iPhone par behtar). */
 window.A=(function(){
-  var raw=JSON.parse(document.getElementById("assets").textContent), out={};
-  Object.keys(raw).forEach(function(k){
-    var u=raw[k];
+  var arr=window.A||[], out={};
+  for(var i=0;i<19;i++){
+    var u=arr[i]||"";
     if(u.indexOf("data:video/")===0){
       var bin=atob(u.slice(u.indexOf(",")+1)), buf=new Uint8Array(bin.length);
-      for(var i=0;i<bin.length;i++) buf[i]=bin.charCodeAt(i);
+      for(var j=0;j<bin.length;j++) buf[j]=bin.charCodeAt(j);
       u=URL.createObjectURL(new Blob([buf],{type:"video/mp4"}));
     }
-    out[k]=u;
-  });
+    out["a"+i]=u;
+  }
   ["poster","src"].forEach(function(at){
     document.querySelectorAll("[data-"+at+"-key]").forEach(function(el){
       el.setAttribute(at,out[el.getAttribute("data-"+at+"-key")]);
@@ -1731,18 +1743,4 @@ window.A=(function(){
 })();
 </script>
 </body>
-</html><script src="a0.js"></script>
-<script src="a1.js"></script>
-<script src="a2.js"></script>
-<script src="a3.js"></script>
-<script src="a4.js"></script>
-<script src="a5.js"></script>
-<script src="a6.js"></script>
-<script src="a7.js"></script>
-<script src="a8.js"></script>
-<script src="a9.js"></script>
-<script src="a10.js"></script>
-<script src="a11.js"></script>
-<script src="a12.js"></script>
-<script src="a13.js"></script>
-
+</html>
